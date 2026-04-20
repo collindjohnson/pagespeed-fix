@@ -1,0 +1,6 @@
+# API key — never commit
+.env
+.env.local
+
+# macOS
+.DS_Store
