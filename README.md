@@ -1,4 +1,4 @@
-# pagespeed-fix
+# speed-fix
 
 A [Claude Code](https://claude.com/claude-code) skill that audits a URL with [Google PageSpeed Insights](https://pagespeed.web.dev/) and applies concrete speed fixes to the current working directory.
 
@@ -19,25 +19,25 @@ Every audit Lighthouse surfaces has an entry in [`audits.md`](./audits.md); per-
 ## Install
 
 ```bash
-git clone https://github.com/collindjohnson/pagespeed-fix.git ~/.claude/skills/pagespeed-fix
+git clone https://github.com/collindjohnson/website-speed-optimization.git ~/.claude/skills/speed-fix
 ```
 
-That's it. Restart Claude Code (or start a new session) and `/pagespeed-fix` will appear in the available skills list.
+That's it. Restart Claude Code (or start a new session) and `/speed-fix` will appear in the available skills list.
 
 ## Usage
 
 ```
-/pagespeed-fix <url>                       # audit mobile, produce plan, wait for approval
-/pagespeed-fix <url> --strategy desktop    # desktop audit
-/pagespeed-fix <url> --strategy both       # both; plan from the worst-scoring audits
-/pagespeed-fix <url> --apply               # skip the approval gate, edit + rebuild + verify
-/pagespeed-fix                             # no URL → infer from repo config
+/speed-fix <url>                       # audit mobile, produce plan, wait for approval
+/speed-fix <url> --strategy desktop    # desktop audit
+/speed-fix <url> --strategy both       # both; plan from the worst-scoring audits
+/speed-fix <url> --apply               # skip the approval gate, edit + rebuild + verify
+/speed-fix                             # no URL → infer from repo config
 ```
 
 Example:
 
 ```
-> /pagespeed-fix https://example.com
+> /speed-fix https://example.com
 
 stack: nextjs (next.config.ts)
 mobile: Perf 62 | LCP 3.9s | CLS 0.04 | TBT 680ms | TTFB 280ms
@@ -55,7 +55,7 @@ Apply these fixes? (yes / pick / no)
 
 On approval, the skill edits files, re-runs `typecheck` / `build`, re-fetches PSI, and emits before/after deltas. It never commits — you review the diff and commit yourself.
 
-A run report is written to `.pagespeed-fix/<timestamp>.md` in your project (gitignored automatically).
+A run report is written to `.speed-fix/<timestamp>.md` in your project (gitignored automatically).
 
 ## Google PageSpeed API key (optional, recommended)
 
@@ -79,8 +79,8 @@ source ~/.zshrc
 **Option B: local `.env` file** (scoped to this skill, no shell config needed)
 
 ```bash
-echo 'GOOGLE_PAGESPEED_API_KEY=AIza...' > ~/.claude/skills/pagespeed-fix/.env
-chmod 600 ~/.claude/skills/pagespeed-fix/.env
+echo 'GOOGLE_PAGESPEED_API_KEY=AIza...' > ~/.claude/skills/speed-fix/.env
+chmod 600 ~/.claude/skills/speed-fix/.env
 ```
 
 The skill checks the env var first, then the `.env` file, then falls back to anonymous. The `.env` file is gitignored.
@@ -93,7 +93,7 @@ The skill checks the env var first, then the `.env` file, then falls back to ano
 
 ## Contributing
 
-Real-world fixes that aren't in the playbook yet are the most valuable contribution. If `/pagespeed-fix` buckets an audit as `investigate` (not in `audits.md`), open a PR adding the row — include the audit id, what you did, and the stack.
+Real-world fixes that aren't in the playbook yet are the most valuable contribution. If `/speed-fix` buckets an audit as `investigate` (not in `audits.md`), open a PR adding the row — include the audit id, what you did, and the stack.
 
 ## License
 

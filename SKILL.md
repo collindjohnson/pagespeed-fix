@@ -1,27 +1,27 @@
 ---
-name: pagespeed-fix
+name: speed-fix
 description: |
   Audit a URL with Google PageSpeed Insights and apply concrete speed fixes to the
   current working directory. Detects stack (Next.js, Vite, Astro, SvelteKit, Nuxt,
   WordPress, plain HTML), maps PSI audits to remediation steps via audits.md, applies
   stack-specific recipes from playbooks.md, and verifies with a post-apply re-audit.
   Plan-then-apply by default: never edits without user approval unless `--apply` is passed.
-trigger: /pagespeed-fix
+trigger: /speed-fix
 user-invocable: true
 ---
 
-# /pagespeed-fix
+# /speed-fix
 
 Run a PageSpeed Insights audit against a URL, produce a ranked, file-linked remediation plan for the current working directory, and apply approved fixes. Covers the long tail of Lighthouse opportunities — LCP render delay, render-blocking CSS/JS, legacy polyfills, oversized images, unused JS, font loading, preconnect hygiene, third-party weight.
 
 ## Usage
 
 ```
-/pagespeed-fix <url>                       # audit mobile, produce plan, wait for approval
-/pagespeed-fix <url> --strategy desktop    # desktop audit instead
-/pagespeed-fix <url> --strategy both       # audit both; plan from the worst-scoring audits
-/pagespeed-fix <url> --apply               # skip the approval gate, edit + rebuild + verify
-/pagespeed-fix                              # no URL → infer from repo config
+/speed-fix <url>                       # audit mobile, produce plan, wait for approval
+/speed-fix <url> --strategy desktop    # desktop audit instead
+/speed-fix <url> --strategy both       # audit both; plan from the worst-scoring audits
+/speed-fix <url> --apply               # skip the approval gate, edit + rebuild + verify
+/speed-fix                              # no URL → infer from repo config
 ```
 
 ## API key (optional, recommended)
@@ -29,15 +29,15 @@ Run a PageSpeed Insights audit against a URL, produce a ranked, file-linked reme
 Set `GOOGLE_PAGESPEED_API_KEY` to avoid the ~1 req/s anonymous rate limit. The skill resolves the key in this order — first hit wins:
 
 1. `$GOOGLE_PAGESPEED_API_KEY` in the current shell environment
-2. `~/.claude/skills/pagespeed-fix/.env` — a single line `GOOGLE_PAGESPEED_API_KEY=AIza...`
+2. `~/.claude/skills/speed-fix/.env` — a single line `GOOGLE_PAGESPEED_API_KEY=AIza...`
 3. anonymous (no key) — still works, just rate-limited
 
 Get a free key at <https://console.cloud.google.com/apis/credentials> → _Create credentials_ → _API key_ → restrict to the _PageSpeed Insights API_. No quota cost for the free tier.
 
 To use the local-file option:
 ```bash
-echo 'GOOGLE_PAGESPEED_API_KEY=YOUR_KEY_HERE' > ~/.claude/skills/pagespeed-fix/.env
-chmod 600 ~/.claude/skills/pagespeed-fix/.env
+echo 'GOOGLE_PAGESPEED_API_KEY=YOUR_KEY_HERE' > ~/.claude/skills/speed-fix/.env
+chmod 600 ~/.claude/skills/speed-fix/.env
 ```
 The file is gitignored by this repo.
 
@@ -75,9 +75,9 @@ State the detected stack on one line (e.g. `stack: nextjs (next.config.ts)`).
 ### 3. Fetch PSI
 
 ```bash
-# Resolve API key: env var, then ~/.claude/skills/pagespeed-fix/.env, else anonymous
+# Resolve API key: env var, then ~/.claude/skills/speed-fix/.env, else anonymous
 KEY="${GOOGLE_PAGESPEED_API_KEY:-}"
-ENV_FILE="$HOME/.claude/skills/pagespeed-fix/.env"
+ENV_FILE="$HOME/.claude/skills/speed-fix/.env"
 if [ -z "$KEY" ] && [ -f "$ENV_FILE" ]; then
   KEY=$(grep -E '^GOOGLE_PAGESPEED_API_KEY=' "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d '"'"'" )
 fi
@@ -85,11 +85,11 @@ fi
 STRATEGIES=("mobile")        # or ("desktop") or ("mobile" "desktop") for --strategy both
 HOST=$(echo "$URL" | sed -E 's|https?://||; s|/.*||')
 TS=$(date +%s)
-mkdir -p /tmp/pagespeed-fix
+mkdir -p /tmp/speed-fix
 for S in "${STRATEGIES[@]}"; do
   curl -sS --max-time 60 \
     "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=$(printf '%s' "$URL" | jq -sRr @uri)&strategy=$S&category=PERFORMANCE${KEY:+&key=$KEY}" \
-    > "/tmp/pagespeed-fix/psi-$HOST-$S-$TS.json"
+    > "/tmp/speed-fix/psi-$HOST-$S-$TS.json"
 done
 ```
 
@@ -151,7 +151,7 @@ Unless `--apply`, stop here:
 For each approved item, perform the Edit/Write/Bash actions listed in `playbooks.md` under the detected stack. Rules:
 
 - **One category at a time.** Apply LCP fixes, type-check, then payload, then images, etc. This makes it easy to isolate a regression to a single group.
-- **Never commit.** Even if the prior session committed — the `/pagespeed-fix` skill edits files only. User runs `git commit` when satisfied.
+- **Never commit.** Even if the prior session committed — the `/speed-fix` skill edits files only. User runs `git commit` when satisfied.
 - **Re-run verification commands** after each group: if `package.json` has `typecheck`, run it; if it has `build`, run it. On failure, stop and report — do not keep applying.
 - **Skip anything marked `advisory`.** Surface it in the final report as a follow-up.
 
@@ -170,14 +170,14 @@ If any audit regressed, flag it in red and do not proceed to further edits — a
 
 ### 10. Write the run report
 
-Append `.pagespeed-fix/<ISO-ts>.md` to the project with:
+Append `.speed-fix/<ISO-ts>.md` to the project with:
 
 - Before/after PSI snapshot (score + CWV)
 - List of applied fixes with file paths and short rationale
 - List of skipped `advisory` items
-- Raw PSI JSON path in `/tmp/pagespeed-fix/` (for later diffing)
+- Raw PSI JSON path in `/tmp/speed-fix/` (for later diffing)
 
-Ensure `.pagespeed-fix/` is in `.gitignore` — if not, prepend it.
+Ensure `.speed-fix/` is in `.gitignore` — if not, prepend it.
 
 ## References
 
